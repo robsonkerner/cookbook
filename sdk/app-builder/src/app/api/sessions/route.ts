@@ -1,4 +1,8 @@
 import {
+  CURSOR_API_KEY_PREFIX_ERROR,
+  isSupportedCursorApiKey,
+} from "@/lib/app-builder/api-key"
+import {
   createSession,
   InvalidCursorApiKeyError,
   readPersistedCursorApiKey,
@@ -34,11 +38,11 @@ export async function POST(request: Request) {
       )
     }
 
-    if (!apiKey.startsWith("crsr_")) {
+    if (!isSupportedCursorApiKey(apiKey)) {
       return Response.json(
         {
           code: "invalid_api_key",
-          error: "Cursor API keys start with crsr_. Please check the key.",
+          error: CURSOR_API_KEY_PREFIX_ERROR,
         },
         { status: 400 }
       )

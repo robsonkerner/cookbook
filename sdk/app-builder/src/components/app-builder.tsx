@@ -63,6 +63,11 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import {
+  CURSOR_API_KEY_PLACEHOLDER,
+  CURSOR_API_KEY_PREFIX_ERROR,
+  isSupportedCursorApiKey,
+} from "@/lib/app-builder/api-key"
 import { cn } from "@/lib/utils"
 
 type Session = {
@@ -238,7 +243,7 @@ export function AppBuilder() {
   })
   const [isProjectSidebarOpen, setIsProjectSidebarOpen] = useState(true)
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(
-    () => !isCursorApiKey(getSavedCursorApiKey() ?? "")
+    () => !isSupportedCursorApiKey(getSavedCursorApiKey() ?? "")
   )
   const [isApiKeySettingsOpen, setIsApiKeySettingsOpen] = useState(false)
   const [isApiKeyClearConfirming, setIsApiKeyClearConfirming] = useState(false)
@@ -314,7 +319,7 @@ export function AppBuilder() {
       const savedApiKey = getSavedCursorApiKey()
       const restoredSessionId = conversation.session?.id
       const hasValidSavedApiKey = Boolean(
-        savedApiKey && isCursorApiKey(savedApiKey)
+        savedApiKey && isSupportedCursorApiKey(savedApiKey)
       )
       const validSavedApiKey = hasValidSavedApiKey ? savedApiKey : undefined
 
@@ -734,10 +739,10 @@ export function AppBuilder() {
       conversationId
     )?.session?.id
 
-    if (!isCursorApiKey(trimmedApiKey)) {
+    if (!isSupportedCursorApiKey(trimmedApiKey)) {
       setConversationRuntime(conversationId, (current) => ({
         ...current,
-        sessionError: "Cursor API keys start with crsr_. Please check the key.",
+        sessionError: CURSOR_API_KEY_PREFIX_ERROR,
       }))
       return false
     }
@@ -861,7 +866,7 @@ export function AppBuilder() {
     const restoredSessionId = activeConversation.session?.id
     const savedApiKey = getSavedCursorApiKey()
     const validSavedApiKey =
-      savedApiKey && isCursorApiKey(savedApiKey) ? savedApiKey : undefined
+      savedApiKey && isSupportedCursorApiKey(savedApiKey) ? savedApiKey : undefined
 
     if (savedApiKey && !validSavedApiKey) {
       window.localStorage.removeItem(SAVED_CURSOR_API_KEY)
@@ -2685,7 +2690,7 @@ function ApiKeyOnboardingModal({
             type="password"
             value={apiKey}
             onChange={(event) => onApiKeyChange(event.target.value)}
-            placeholder="crsr_..."
+            placeholder={CURSOR_API_KEY_PLACEHOLDER}
             autoComplete="off"
             disabled={isCreatingSession}
             className="h-9 rounded-md font-mono text-sm"
@@ -3113,7 +3118,7 @@ function ApiKeySettingsPopover({
                 type="password"
                 value={apiKey}
                 onChange={(event) => onApiKeyChange(event.target.value)}
-                placeholder="crsr_..."
+                placeholder={CURSOR_API_KEY_PLACEHOLDER}
                 autoComplete="off"
                 disabled={isCreatingSession}
                 className="rounded-md"
@@ -3555,10 +3560,6 @@ function parseServerSentEvent(chunk: string) {
     event: eventLine.slice("event: ".length),
     data: JSON.parse(dataLines.join("\n")) as unknown,
   }
-}
-
-function isCursorApiKey(value: string) {
-  return value.startsWith("crsr_")
 }
 
 function getSavedCursorApiKey() {
