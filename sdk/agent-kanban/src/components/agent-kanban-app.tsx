@@ -534,7 +534,7 @@ function OnboardingScreen({
                 type="password"
                 value={apiKey}
                 onChange={(event) => setApiKey(event.target.value)}
-                placeholder="crsr_..."
+                placeholder="crsr_... or grok_..."
                 autoComplete="off"
                 aria-invalid={Boolean(error)}
               />

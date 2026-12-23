@@ -5,6 +5,10 @@ import path from "node:path"
 
 import { Agent, Cursor } from "@cursor/sdk"
 
+import {
+  CURSOR_API_KEY_PREFIX_ERROR,
+  isSupportedCursorApiKey,
+} from "./api-key"
 import type {
   AgentCard,
   AgentListResponse,
@@ -477,10 +481,8 @@ export async function readArtifactContent(
 }
 
 async function validateCursorApiKey(apiKey: string) {
-  if (!apiKey || !apiKey.startsWith("crsr_")) {
-    throw new InvalidCursorApiKeyError(
-      "Cursor API keys start with crsr_. Please check the key and try again."
-    )
+  if (!apiKey || !isSupportedCursorApiKey(apiKey)) {
+    throw new InvalidCursorApiKeyError(CURSOR_API_KEY_PREFIX_ERROR)
   }
 
   try {
